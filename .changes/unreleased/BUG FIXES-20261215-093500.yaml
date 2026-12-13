@@ -1,0 +1,5 @@
+kind: BUG FIXES
+body: 'helper/schema: omit the implicit resource id from generated configuration when it is not provider-defined'
+time: 2026-12-15T09:35:00Z
+custom:
+    Issue: "1643"

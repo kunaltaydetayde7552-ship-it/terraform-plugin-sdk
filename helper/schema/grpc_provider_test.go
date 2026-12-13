@@ -11491,6 +11491,30 @@ func TestGenerateResourceConfig(t *testing.T) {
 		expected    *tfprotov5.GenerateResourceConfigResponse
 		ExpectError string
 	}{
+		"implicit-id-is-omitted": {
+			server: NewGRPCProviderServer(&Provider{
+				ResourcesMap: map[string]*Resource{
+					"test": {
+						Schema: map[string]*Schema{
+							"name": {Type: TypeString, Optional: true},
+						},
+					},
+				},
+			}),
+			req: &tfprotov5.GenerateResourceConfigRequest{
+				TypeName: "test",
+				State: &tfprotov5.DynamicValue{MsgPack: mustMsgpackMarshal(
+					cty.Object(map[string]cty.Type{"id": cty.String, "name": cty.String}),
+					cty.ObjectVal(map[string]cty.Value{"id": cty.StringVal("implicit-id"), "name": cty.StringVal("example")}),
+				)},
+			},
+			expected: &tfprotov5.GenerateResourceConfigResponse{
+				Config: &tfprotov5.DynamicValue{MsgPack: mustMsgpackMarshal(
+					cty.Object(map[string]cty.Type{"id": cty.String, "name": cty.String}),
+					cty.ObjectVal(map[string]cty.Value{"id": cty.NullVal(cty.String), "name": cty.StringVal("example")}),
+				)},
+			},
+		},
 		"null-state": {
 			server: NewGRPCProviderServer(&Provider{
 				ResourcesMap: map[string]*Resource{

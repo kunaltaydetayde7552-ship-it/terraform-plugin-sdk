@@ -1839,6 +1839,15 @@ func (s *GRPCProviderServer) GenerateResourceConfig(ctx context.Context, req *tf
 			return val, nil
 		}
 
+		// The legacy SDK adds an implicit Optional+Computed "id" attribute to
+		// the resource type, even when it is not present in the provider's
+		// schema map. In that case AttributeByPath cannot identify the value,
+		// but emitting it still produces invalid configuration. An explicitly
+		// declared id is handled by the schema branch below and is preserved.
+		if path.Equals(cty.GetAttrPath("id")) && resSchema.AttributeByPath(path) == nil {
+			return cty.NullVal(val.Type()), nil
+		}
+
 		ty := val.Type()
 		null := cty.NullVal(ty)
 
